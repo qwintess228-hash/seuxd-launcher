@@ -64,7 +64,7 @@ pub fn required_java_for_mc(mc_version: &str) -> u32 {
     let minor = nums.next().unwrap_or(21);
     let patch = nums.next().unwrap_or(0);
     if major > 1 {
-        return 21;
+        return 25;
     }
     if minor <= 16 {
         8
