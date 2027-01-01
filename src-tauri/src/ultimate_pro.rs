@@ -592,12 +592,12 @@ pub fn get_playtime_stats(app: AppHandle) -> Result<PlaytimeStats, String> {
 #[tauri::command]
 pub fn get_game_process_metrics() -> GameProcessMetrics {
     let mut sys = System::new();
-    sys.refresh_processes();
+    sys.refresh_processes(sysinfo::ProcessesToUpdate::All);
     let mut mem_bytes = 0u64;
     let mut cpu = 0f32;
     let mut found = false;
     for proc in sys.processes().values() {
-        let name = proc.name().to_lowercase();
+    let name = proc.name().to_string_lossy().to_lowercase();
         if name == "javaw.exe" || name == "java.exe" {
             found = true;
             mem_bytes += proc.memory();
