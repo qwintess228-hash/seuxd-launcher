@@ -1301,6 +1301,20 @@
               } catch (e) { toast(errorText(e), true); }
             }
           }, "Очистить неиспользуемый кэш"),
+                    h("button", {
+            type: "button", class: "btn",
+            onclick: async () => {
+              if (!tauri) return;
+              try {
+                const picked = await invoke("pick_data_dir_dialog");
+                if (!picked) return;
+                const saved = await invoke("set_data_dir", { path: picked });
+                toast(`Папка данных: ${saved}`);
+                refreshProConfig();
+              } catch (e) { toast(errorText(e), true); }
+            }
+          }, "Выбрать папку данных (по умолчанию D:\\)"),
+
           h("button", {
             type: "button", class: "btn",
             onclick: () => tauri && invoke("open_launcher_root").catch(e => toast(errorText(e), true))
