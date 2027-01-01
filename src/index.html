@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>seuuxd launcher</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/onest@5/500.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/onest@5/700.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/press-start-2p@5/400.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://googleapis.com">
+  <style>:root { --ui: "Onest", "Segoe UI", "Noto Sans SC", system-ui, sans-serif; }</style>
+  <style>
+    .coop-grid { display: grid; gap: 12px; max-width: 780px; }
+    .coop-card { display: grid; gap: 12px; padding: 16px; background: var(--panel); box-shadow: inset 0 1px #34363b; }
+    .coop-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .coop-addr { flex: 1 1 260px; font-family: ui-monospace, Consolas, monospace; user-select: text; }
+    .coop-log { max-height: 220px; overflow-y: auto; padding: 10px 12px; background: var(--deep); border: 2px solid var(--line); font: 500 12px/1.55 ui-monospace, Consolas, monospace; display: grid; gap: 4px; user-select: text; }
+    .coop-log .ok { color: var(--green); }
+    .coop-log .bad { color: #ff8d85; }
+    .coop-log .info { color: var(--muted); }
+  </style>
+  <style>
+    .cloud-console { margin: 0; max-height: 240px; overflow-y: auto; padding: 10px 12px; background: var(--deep); border: 2px solid var(--line); font: 500 12px/1.5 ui-monospace, Consolas, monospace; color: var(--muted); white-space: pre-wrap; word-break: break-word; user-select: text; }
+  </style>
+  <style>
+    .crash-box { display: grid; gap: 10px; }
+    .crash-badge { display: inline-block; width: fit-content; padding: 3px 8px; background: #4a2020; color: #ff9c94; font-size: 12px; font-weight: 700; }
+  </style>
+  <style>
+    .shot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; max-height: 320px; overflow-y: auto; }
+    .shot-card { display: grid; gap: 4px; padding: 6px; background: var(--deep); border: 2px solid var(--line); font-size: 11px; color: var(--muted); }
+    .shot-card img { width: 100%; height: 100px; object-fit: cover; display: block; }
+  </style>
+  <style>
+    .preset-list { display: grid; gap: 8px; }
+    .preset-item { display: flex; align-items: center; gap: 10px; font-size: 13px; cursor: pointer; }
+  </style>
+  <style>
+    .svc-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+    .svc-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: var(--panel); border: 2px solid var(--line); font-size: 12px; color: var(--muted); }
+    .svc-dot { width: 8px; height: 8px; display: inline-block; background: #ff7b72; }
+    .svc-dot.on { background: var(--green); }
+    .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .news-card { padding: 12px; background: var(--panel); box-shadow: inset 0 1px #34363b; display: grid; gap: 4px; }
+    .news-card small { color: var(--muted); font-size: 11px; }
+    .news-card p { margin: 0; font-size: 12px; color: var(--muted); }
+    .ms-code { font: 700 22px/1.2 ui-monospace, Consolas, monospace; letter-spacing: 3px; color: var(--green); user-select: text; }
+  </style>
+  <style>
+    :root[data-accent='emerald'] { --green: #38c96b; }
+    :root[data-accent='blue'] { --green: #3b9eff; }
+    :root[data-accent='purple'] { --green: #a86bff; }
+    :root[data-accent='orange'] { --green: #ff8c38; }
+    body[data-panorama='nether'] { filter: sepia(0.18) hue-rotate(-22deg) saturate(1.15); }
+    body[data-panorama='end'] { filter: hue-rotate(48deg) saturate(1.1); }
+    body.has-custom-bg { background-size: cover !important; background-position: center !important; background-repeat: no-repeat !important; }
+    .cfg-editor { width: 100%; min-height: 220px; font: 500 12px/1.5 ui-monospace, Consolas, monospace; background: var(--deep); color: var(--text, #eef0f3); border: 2px solid var(--line); padding: 10px; box-sizing: border-box; }
+  </style>
+  <style>
+    .playtime-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: var(--panel); border: 2px solid var(--line); font-size: 12px; color: var(--green); }
+    .live-metrics { position: fixed; right: 14px; bottom: 12px; z-index: 40; padding: 5px 10px; background: var(--panel); border: 2px solid var(--line); font: 600 12px/1.2 ui-monospace, Consolas, monospace; color: var(--green); display: none; }
+    .live-metrics.on { display: block; }
+  </style>
+</head>
+<body>
+  <header class="titlebar" data-tauri-drag-region>
+    <div class="titlebar-nav">
+      <button id="nav-back" class="tb-btn" aria-label="Назад" disabled><svg viewBox="0 0 16 16"><path d="M7 3 2 8l5 5M2 8h12"/></svg></button>
+      <button id="nav-forward" class="tb-btn" aria-label="Вперёд" disabled><svg viewBox="0 0 16 16"><path d="m9 3 5 5-5 5M14 8H2"/></svg></button>
+    </div>
+    <div id="crumb" class="crumb" data-tauri-drag-region>Главная</div>
+    <button id="tb-folder" class="tb-btn" aria-label="Открыть папку лаунчера" title="Папка лаунчера"><svg viewBox="0 0 16 16"><path class="fill" d="M1 3h5l2 2h7v8H1z"/></svg></button>
+    <button id="win-min" class="tb-btn" aria-label="Свернуть"><svg viewBox="0 0 16 16"><path d="M3 8h10"/></svg></button>
+    <button id="win-max" class="tb-btn" aria-label="Развернуть"><svg viewBox="0 0 16 16"><path d="M3 3h10v10H3z"/></svg></button>
+    <button id="win-close" class="tb-btn close" aria-label="Закрыть"><svg viewBox="0 0 16 16"><path d="m3 3 10 10M13 3 3 13"/></svg></button>
+  </header>
+
+  <aside class="sidebar">
+    <div class="brand" data-tauri-drag-region>
+      <canvas id="brand-icon" width="44" height="44" data-tauri-drag-region></canvas>
+      <span data-tauri-drag-region>seuuxd launcher</span>
+    </div>
+    <button id="player-card" class="player-card" aria-haspopup="menu">
+      <canvas id="player-head" width="8" height="8"></canvas>
+      <span class="player-text">
+        <strong id="player-name">Player</strong>
+        <small id="player-status">Офлайн-аккаунт</small>
+      </span>
+      <svg class="chev" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg>
+    </button>
+    <nav id="menu" aria-label="Разделы"></nav>
+    <nav id="menu-bottom" class="menu-bottom" aria-label="Аккаунт и настройки"></nav>
+  </aside>
+
+  <main id="main">
+    <section id="page-home" class="page home">
+      <div class="hero">
+        <div id="hero-bg" class="hero-bg"></div>
+        <div class="hero-shade"></div>
+        <div class="hero-figure">
+          <div id="name-tag" class="name-tag">Player</div>
+          <canvas id="skin-canvas" aria-label="3D-модель скина"></canvas>
+        </div>
+        <div class="dock">
+          <button id="instance-picker" class="picker" aria-haspopup="menu"></button>
+          <button id="play" class="play">
+            <span id="play-fill" class="play-fill"></span>
+            <span class="play-corner tl"></span><span class="play-corner tr"></span>
+            <span class="play-corner bl"></span><span class="play-corner br"></span>
+            <span id="play-label" class="play-label">ИГРАТЬ</span>
+            <span id="play-sub" class="play-sub"></span>
+          </button>
+          <div class="dock-tools">
+            <button id="tool-folder" class="btn icon" title="Папка сборки" aria-label="Папка сборки"><svg viewBox="0 0 16 16"><path class="fill" d="M1 3h5l2 2h7v8H1z"/></svg></button>
+            <button id="tool-edit" class="btn icon" title="Изменить сборку" aria-label="Изменить сборку"><svg viewBox="0 0 16 16"><path class="fill" d="m2 11 8-8 3 3-8 8H2zM11 2l1-1 3 3-1 1z"/></svg></button>
+            <button id="tool-new" class="btn icon" title="Новая сборка" aria-label="Новая сборка"><svg viewBox="0 0 16 16"><path class="fill" d="M7 2h2v5h5v2H9v5H7V9H2V7h5z"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="popular">
+        <div class="popular-head">
+          <h2 class="pixel-title" id="popular-title">Популярные сборки</h2>
+          <div class="seg" id="popular-tabs">
+            <button data-type="modpack" class="on">Сборки</button>
+            <button data-type="mod">Моды</button>
+          </div>
+          <span class="grow"></span>
+          <button class="btn icon" id="strip-prev" aria-label="Листать назад"><svg viewBox="0 0 16 16"><path d="m10 3-5 5 5 5"/></svg></button>
+          <button class="btn icon" id="strip-next" aria-label="Листать вперёд"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+        </div>
+        <div id="strip" class="strip" tabindex="0" aria-label="Лента сборок"></div>
+      </div>
+    </section>
+    <section id="page-other" class="page scroll" hidden></section>
+  </main>
+
+  <div id="popover" class="popover" hidden></div>
+  <div id="modal" class="modal-back" hidden></div>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.4.2/bundles/skinview3d.bundle.js"
+          integrity="sha384-IpD3xE/jsAa6T7+6PYhg/3FZ+8dAqrFryxJsRs3pCgIYC9b7rUZZbvSMOI1aoQkb" crossorigin="anonymous" defer></script>
+  <script src="background.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
