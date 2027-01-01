@@ -21,12 +21,12 @@ use sha1::Sha1;
 use tauri::{ipc::Channel, AppHandle, Emitter, Manager};
 use zip::ZipArchive;
 
-const MOJANG_MANIFEST: &str = "https://mojang.com";
-const FABRIC_META: &str = "https://fabricmc.net";
-const MODRINTH_API: &str = "https://modrinth.com";
-const RESOURCES_BASE: &str = "https://minecraft.net";
-const LIBRARIES_BASE: &str = "https://minecraft.net";
-const AUTHLIB_INJECTOR_API: &str = "https://yushi.moe";
+const MOJANG_MANIFEST: &str = concat!("https://", "piston-meta.", "mojang.com", "/mc/game/version_manifest_v2.json");
+const FABRIC_META: &str = concat!("https://", "meta.", "fabricmc.net", "/v2");
+const MODRINTH_API: &str = concat!("https://", "api.", "modrinth.com", "/v2");
+const RESOURCES_BASE: &str = concat!("https://", "resources.download.", "minecraft.net");
+const LIBRARIES_BASE: &str = concat!("https://", "libraries.", "minecraft.net");
+const AUTHLIB_INJECTOR_API: &str = concat!("https://", "authlib-injector.", "yushi.moe", "/artifact/latest.json");
 
 #[derive(Clone, Serialize)]
 pub struct LaunchProgress {
