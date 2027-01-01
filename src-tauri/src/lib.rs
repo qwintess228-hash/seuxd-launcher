@@ -244,8 +244,11 @@ pub fn run() {
             ultimate_pro::install_world_datapack,
             ultimate_pro::get_playtime_stats,
             ultimate_pro::get_game_process_metrics,
-            ultimate_pro::import_external_launcher_instance
-        ])
+            ultimate_pro::import_external_launcher_instance,
+            xmcl::get_data_dir,
+            xmcl::set_data_dir,
+            xmcl::pick_data_dir_dialog,
+         ])
         .run(tauri::generate_context!())
         .expect("Не удалось запустить лаунчер");
 }
