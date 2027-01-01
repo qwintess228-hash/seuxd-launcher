@@ -85,12 +85,77 @@ struct DownloadJob {
 }
 
 pub fn app_data_root(app: &AppHandle) -> Result<PathBuf, String> {
-    let dir = app
+    let default_dir = app
         .path()
         .app_data_dir()
         .map_err(|e| format!("Не найдена папка данных: {e}"))?;
-    fs::create_dir_all(&dir).map_err(|e| format!("Не удалось создать папку данных: {e}"))?;
-    Ok(dir)
+    fs::create_dir_all(&default_dir)
+        .map_err(|e| format!("Не удалось создать папку данных: {e}"))?;
+
+    let pointer_file = default_dir.join("data_dir.txt");
+    let chosen = if let Ok(raw) = fs::read_to_string(&pointer_file) {
+        let trimmed = raw.trim().trim_matches('"');
+        if !trimmed.is_empty() {
+            PathBuf::from(trimmed)
+        } else if Path::new("D:\\").exists() {
+            PathBuf::from("D:\\seuuxd-minecraft")
+        } else {
+            default_dir.clone()
+        }
+    } else if Path::new("D:\\").exists() {
+        PathBuf::from("D:\\seuuxd-minecraft")
+    } else {
+        default_dir.clone()
+    };
+
+    if fs::create_dir_all(&chosen).is_ok() {
+        Ok(chosen)
+    } else {
+        Ok(default_dir)
+    }
+}
+
+#[tauri::command]
+pub fn get_data_dir(app: AppHandle) -> Result<String, String> {
+    Ok(app_data_root(&app)?.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+pub fn set_data_dir(app: AppHandle, path: String) -> Result<String, String> {
+    let clean = path.trim().trim_matches('"');
+    if clean.is_empty() {
+        return Err("Укажите путь к папке".into());
+    }
+    let target = PathBuf::from(clean);
+    fs::create_dir_all(&target).map_err(|e| format!("Не удалось создать папку: {e}"))?;
+    let default_dir = app
+        .path()
+        .app_data_dir()
+        .map_err(|e| format!("Не найдена папка данных: {e}"))?;
+    fs::create_dir_all(&default_dir).map_err(|e| e.to_string())?;
+    fs::write(default_dir.join("data_dir.txt"), clean).map_err(|e| e.to_string())?;
+    Ok(target.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+pub fn pick_data_dir_dialog() -> Result<Option<String>, String> {
+    let script = concat!(
+        "Add-Type -AssemblyName System.Windows.Forms; ",
+        "$d = New-Object System.Windows.Forms.FolderBrowserDialog; ",
+        "$d.Description = 'Выберите папку для данных seuuxd launcher'; ",
+        "if (Test-Path 'D:\\') { $d.SelectedPath = 'D:\\' }; ",
+        "if ($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { Write-Output $d.SelectedPath }"
+    );
+    let out = Command::new("powershell")
+        .args(["-NoProfile", "-STA", "-Command", script])
+        .output()
+        .map_err(|e| format!("Не удалось открыть окно выбора папки: {e}"))?;
+    let picked = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    if picked.is_empty() {
+        Ok(None)
+    } else {
+        Ok(Some(picked))
+    }
 }
 
 pub fn is_valid_id(id: &str) -> bool {
