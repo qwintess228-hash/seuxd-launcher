@@ -2,7 +2,6 @@ use std::{
     collections::{HashMap, HashSet},
     fs::{self, File},
     io::Read,
-    os::windows::fs::MetadataExt,
     path::Path,
     process::Command,
     time::Duration,
@@ -44,7 +43,7 @@ impl Default for LauncherConfig {
     }
 }
 
-#[derive(Clone, Serialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct ModUpdateEntry {
     pub old_file: String,
     pub old_sha1: String,
@@ -228,10 +227,9 @@ pub fn cleanup_unused_cache(app: AppHandle) -> Result<CacheStats, String> {
         if !path.is_file() {
             continue;
         }
-        let name = entry.file_name().to_string_lossy().to_lowercase();
+               let name = entry.file_name().to_string_lossy().to_lowercase();
         let meta = entry.metadata().map_err(|e| e.to_string())?;
-        let has_links = meta.number_of_links() > 1;
-        if !used_hashes.contains(&name) && !has_links {
+        if !used_hashes.contains(&name) {
             removed_bytes += meta.len();
             if fs::remove_file(&path).is_ok() {
                 removed_files += 1;
