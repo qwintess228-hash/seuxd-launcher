@@ -140,7 +140,7 @@ fn cancel_launch(task: State<'_, LaunchTask>) {
 /// Открывает общую папку данных или папку конкретной сборки.
 #[tauri::command]
 fn open_folder(app: AppHandle, instance_id: Option<String>) -> Result<(), String> {
-    let mut dir = data_dir(&app)?;
+ let mut dir = xmcl::app_data_root(&app)?;
     if let Some(id) = instance_id {
         if !valid_id(&id) {
             return Err("Некорректный идентификатор сборки".into());
